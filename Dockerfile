@@ -25,7 +25,7 @@ COPY . .
 # The --no-dev flag ensures only production dependencies are installed
 # Use a cache mount to speed up subsequent builds (requires Docker Buildx/v1.5+)
 RUN --mount=type=cache,target=/root/.composer \
-    composer install --optimize-autoloader --no-dev
+    composer install --optimize-autoloader 
 
 # --- 3. PERMISSIONS AND FINAL SETUP ---
 # Set correct permissions for storage and bootstrap/cache (critical for Laravel)
