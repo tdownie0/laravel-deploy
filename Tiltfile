@@ -1,10 +1,11 @@
 # The image name must match what is referenced in your Kubernetes YAML.
-IMAGE_NAME = 'rumsauce/test:php-fpm'
+IMAGE_NAME = 'rumsauce/test:php-fpm-dev'
 APP_PATH = '/var/www/html'
 
 docker_build(
     IMAGE_NAME,
     context='.',
+    target='dev',
     # --- CRITICAL FOR SPEED ---
     live_update=[
         # 1. Sync all application files (Exclusions handled via .tiltignore file)
@@ -21,7 +22,7 @@ docker_build(
 )
 
 # Load your Kubernetes deployment configuration
-k8s_yaml('../../deployments/laravel/Deployment.yaml')
+k8s_yaml(kustomize('../../deployments/overlays/dev/laravel'))
 
 # Set up port forwarding for easy access
-k8s_resource('laravel-php', port_forwards=80)
+k8s_resource('laravel-php')
