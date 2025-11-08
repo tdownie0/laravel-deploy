@@ -51,10 +51,9 @@ return [
     */
 
     'channels' => [
-
         'stack' => [
             'driver' => 'stack',
-            'channels' => explode(',', (string) env('LOG_STACK', 'single')),
+            'channels' => ['stdout'],
             'ignore_exceptions' => false,
         ],
 
@@ -62,15 +61,36 @@ return [
             'driver' => 'single',
             'path' => storage_path('logs/laravel.log'),
             'level' => env('LOG_LEVEL', 'debug'),
-            'replace_placeholders' => true,
+            'formatter' => \Monolog\Formatter\JsonFormatter::class,
+        ],
+
+        'stdout' => [
+            'driver' => 'monolog',
+            'level' => env('LOG_LEVEL', 'debug'),
+            'handler' => StreamHandler::class,
+            'formatter' => \Monolog\Formatter\JsonFormatter::class,
+            'with' => [
+                'stream' => 'php://stdout',
+            ],
+            'processors' => [
+                PsrLogMessageProcessor::class,
+                function ($record) {
+                    // Add Kubernetes metadata to every log
+                    $record['extra']['pod_name'] = env('K8S_POD_NAME');
+                    $record['extra']['namespace'] = env('K8S_POD_NAMESPACE');
+                    $record['extra']['node'] = env('K8S_NODE_NAME');
+                    $record['extra']['service'] = env('OTEL_SERVICE_NAME', 'laravel-php');
+                    return $record;
+                },
+            ],
         ],
 
         'daily' => [
             'driver' => 'daily',
             'path' => storage_path('logs/laravel.log'),
             'level' => env('LOG_LEVEL', 'debug'),
-            'days' => env('LOG_DAILY_DAYS', 14),
-            'replace_placeholders' => true,
+            'days' => 14,
+            'formatter' => \Monolog\Formatter\JsonFormatter::class,
         ],
 
         'slack' => [
